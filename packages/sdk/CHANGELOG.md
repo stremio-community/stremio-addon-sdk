@@ -1,5 +1,11 @@
 # @stremio-addon/sdk
 
+## 1.1.1
+
+### Patch Changes
+
+- [#64](https://github.com/stremio-community/stremio-addon-sdk/pull/64) [`98a61aa`](https://github.com/stremio-community/stremio-addon-sdk/commit/98a61aab1c44d8e3c88227ea1661015927248a1e) Thanks [@sleeyax](https://github.com/sleeyax)! - Send `Cache-Control: no-store` for `player` and `library` tracking events so cached responses never swallow an event, and document tracking addons.
+
 ## 1.1.0
 
 ### Minor Changes

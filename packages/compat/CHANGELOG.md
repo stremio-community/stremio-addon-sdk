@@ -1,5 +1,12 @@
 # @stremio-addon/compat
 
+## 1.0.2
+
+### Patch Changes
+
+- Updated dependencies [[`98a61aa`](https://github.com/stremio-community/stremio-addon-sdk/commit/98a61aab1c44d8e3c88227ea1661015927248a1e)]:
+  - @stremio-addon/sdk@1.1.1
+
 ## 1.0.1
 
 ### Patch Changes
