@@ -7,6 +7,9 @@ import type {
 } from "./types.js";
 import { match, type ParamData, type Path } from "path-to-regexp";
 
+// Each player or library event reports a distinct user action, so a cached response would swallow the next one.
+const EVENT_RESOURCES = new Set<string>(["player", "library"]);
+
 export function createRouter({ get, manifest }: AddonInterface) {
   return async function router(request: Request): Promise<Response | null> {
     const { pathname } = getUrl(request);
@@ -74,7 +77,9 @@ export function createRouter({ get, manifest }: AddonInterface) {
 
         const res = new Response(JSON.stringify(result), { headers });
 
-        const cacheControlHeader = getCacheControlHeader(result);
+        const cacheControlHeader = EVENT_RESOURCES.has(resource)
+          ? "no-store"
+          : getCacheControlHeader(result);
         if (cacheControlHeader) {
           res.headers.set("Cache-Control", cacheControlHeader);
         }

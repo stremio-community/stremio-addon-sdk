@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import request from "supertest";
+import express from "express";
 import type { Server } from "http";
 import { AddonBuilder } from "@stremio-addon/linter";
 import { getRouter } from "@stremio-addon/node-express";
@@ -66,6 +67,30 @@ describe("getRouter", () => {
 
     const router = getRouter(addon.getInterface());
     expect(router).toBeDefined();
+  });
+});
+
+describe("tracking events", () => {
+  it("should not let the global cacheMaxAge cache player and library events", async () => {
+    const trackingManifest: Manifest = {
+      ...manifest,
+      resources: ["player", "library"],
+      catalogs: [],
+    };
+    const iface = new AddonBuilder(trackingManifest)
+      .definePlayerHandler(() => Promise.resolve({ success: true }))
+      .defineLibraryHandler(() => Promise.resolve({ success: true }))
+      .getInterface();
+    const app = express().use(getRouter(iface, { cacheMaxAge: 3600 }));
+
+    for (const path of [
+      "/player/movie/tt1254207/action=start&currentTime=0&duration=60000.json",
+      "/library/movie/tt1254207/action=libraryAdd.json",
+    ]) {
+      const res = await request(app).get(path).expect(200);
+      expect(res.headers["cache-control"]).toBe("no-store");
+      expect(res.body).toEqual({ success: true });
+    }
   });
 });
 

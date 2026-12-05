@@ -358,6 +358,28 @@ describe("createRouter", () => {
       expect(res!.headers.get("Cache-Control")).toBeNull();
     });
 
+    it.each(["player", "library"] as const)(
+      "sets Cache-Control: no-store for %s events, ignoring cacheMaxAge",
+      async (resource) => {
+        const manifest: Manifest = {
+          ...basicManifest,
+          resources: [...basicManifest.resources, resource],
+        };
+        const addon = makeAddon(manifest, async () => ({
+          success: true,
+          cacheMaxAge: 3600,
+        }));
+        const router = createRouter(addon);
+
+        const res = await router(
+          new Request(`${BASE}/${resource}/movie/tt1254207/action=stop.json`),
+        );
+
+        expect(res!.status).toBe(200);
+        expect(res!.headers.get("Cache-Control")).toBe("no-store");
+      },
+    );
+
     it("omits Cache-Control when no cache fields present", async () => {
       const addon = makeAddon(basicManifest, async () => ({ streams: [] }));
       const router = createRouter(addon);
