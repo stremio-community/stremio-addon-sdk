@@ -63,6 +63,34 @@ const router = createRouter(addonInterface);
 - `defineMetaHandler(handler)` - Handle metadata requests
 - `defineCatalogHandler(handler)` - Handle catalog requests
 - `defineSubtitlesHandler(handler)` - Handle subtitle requests
+- `definePlayerHandler(handler)` - Receive playback events (tracking addons)
+- `defineLibraryHandler(handler)` - Receive library events (tracking addons)
+
+### Tracking Addons
+
+[Tracking addons](https://blog.stremio.com/new-addon-type-tracking-addons/) sync what a user watches to a service such as Trakt.
+Declare the `player` and/or `library` resources and Stremio sends events for matching items; it ignores the response body.
+The router answers these routes with `Cache-Control: no-store`, so every event reaches the addon.
+
+```typescript
+const builder = new AddonBuilder({
+  // ...
+  resources: [
+    { name: "player", types: ["movie", "series"], idPrefixes: ["tt"] },
+    { name: "library", types: ["movie", "series"], idPrefixes: ["tt"] },
+  ],
+});
+
+builder.definePlayerHandler(async ({ type, id, extra, config }) => {
+  // extra.action: "start" | "pause" | "stop"; extra.currentTime and extra.duration are in milliseconds
+  return { success: true };
+});
+
+builder.defineLibraryHandler(async ({ type, id, extra, config }) => {
+  // extra.action: "libraryAdd" | "libraryRemove" | "watched" | "unwatched"; extra.videoId lists marked videos
+  return { success: true };
+});
+```
 
 ### Router
 
