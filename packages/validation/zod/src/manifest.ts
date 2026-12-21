@@ -95,6 +95,46 @@ export const streamSourceSchema = z.object({
 export type StreamSourceSchema = z.infer<typeof streamSourceSchema>;
 
 /**
+ * A small label, icon or image a client can show alongside a stream's name or description, e.g. `4K`, `12.4 GB` or `Dual audio`.
+ *
+ * Requires at least one of `image`, `icon` or `label`; `image` and `icon` are mutually exclusive.
+ * If the artwork fails to load, clients show the label if present or hide the badge.
+ */
+export const streamBadgeSchema = z.union([
+  z.object({
+    /**
+     * URL of the complete badge artwork.
+     */
+    image: z.string(),
+    icon: z.never().optional(),
+    /**
+     * Alternative text for the image.
+     */
+    label: z.string().optional(),
+  }),
+  z.object({
+    image: z.never().optional(),
+    /**
+     * URL of a small icon shown in a square badge, on its own or alongside the label.
+     */
+    icon: z.string(),
+    /**
+     * Text shown next to the icon.
+     */
+    label: z.string().optional(),
+  }),
+  z.object({
+    image: z.never().optional(),
+    icon: z.never().optional(),
+    /**
+     * Text shown on its own.
+     */
+    label: z.string(),
+  }),
+]);
+export type StreamBadgeSchema = z.infer<typeof streamBadgeSchema>;
+
+/**
  * Tells Stremio how to obtain the media content.
  *
  * It may be torrent info hash, HTTP URL, etc.
@@ -152,6 +192,11 @@ export const streamSchema = z.object({
    * Usually used for stream quality.
    */
   name: z.string().optional(),
+  /**
+   * Badges shown alongside the stream's name or description, in display order.
+   * Display only, they do not affect playback.
+   */
+  badges: z.array(streamBadgeSchema).optional(),
   /**
    * Array of Subtitle objects representing subtitles for this stream.
    */

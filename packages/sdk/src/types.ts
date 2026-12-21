@@ -608,6 +608,11 @@ export interface Stream {
    */
   name?: string;
   /**
+   * Badges shown alongside the stream's name or description, in display order.
+   * Display only, they do not affect playback.
+   */
+  badges?: StreamBadge[];
+  /**
    * Array of Subtitle objects representing subtitles for this stream.
    */
   subtitles?: Subtitle[];
@@ -686,6 +691,44 @@ export interface Stream {
 /**
  * An object representing a streaming source.
  */
+/**
+ * A small label, icon or image a client can show alongside a stream's name or description, e.g. `4K`, `12.4 GB` or `Dual audio`.
+ *
+ * Requires at least one of `image`, `icon` or `label`; `image` and `icon` are mutually exclusive.
+ * If the artwork fails to load, clients show the label if present or hide the badge.
+ */
+export type StreamBadge =
+  | {
+      /**
+       * URL of the complete badge artwork.
+       */
+      image: string;
+      icon?: undefined;
+      /**
+       * Alternative text for the image.
+       */
+      label?: string;
+    }
+  | {
+      image?: undefined;
+      /**
+       * URL of a small icon shown in a square badge, on its own or alongside the label.
+       */
+      icon: string;
+      /**
+       * Text shown next to the icon.
+       */
+      label?: string;
+    }
+  | {
+      image?: undefined;
+      icon?: undefined;
+      /**
+       * Text shown on its own.
+       */
+      label: string;
+    };
+
 export interface StreamSource {
   /**
    * Direct http(s)/ftp(s) link to a file.

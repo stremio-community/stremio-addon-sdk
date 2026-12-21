@@ -46,6 +46,43 @@ describe("AddonBuilder (zod) response validation", () => {
       expect(result).toEqual({ streams: [validStream], cacheMaxAge: 60 });
     });
 
+    it("keeps stream badges", async () => {
+      const stream = {
+        ...validStream,
+        badges: [
+          { image: "https://example.com/4k.webp" },
+          { icon: "https://example.com/instant.webp" },
+          { label: "12.4 GB" },
+          { icon: "https://example.com/audio.webp", label: "Dual audio" },
+          { image: "https://example.com/commentary.webp", label: "Commentary" },
+        ],
+      };
+      const builder = new AddonBuilder(basicManifest, {
+        validateResponses: true,
+      }).defineStreamHandler(async () => ({ streams: [stream] }));
+
+      const result = await builder.getInterface().get("stream", "movie", "tt1");
+      expect(result).toEqual({ streams: [stream] });
+    });
+
+    it.each([
+      ["no image, icon or label", {}],
+      [
+        "both image and icon",
+        { image: "https://a/i.webp", icon: "https://a/c.webp" },
+      ],
+    ])("rejects a stream badge with %s", async (_, badge) => {
+      const builder = new AddonBuilder(basicManifest, {
+        validateResponses: true,
+      }).defineStreamHandler(
+        async () => ({ streams: [{ ...validStream, badges: [badge] }] }) as any,
+      );
+
+      await expect(
+        builder.getInterface().get("stream", "movie", "tt1"),
+      ).rejects.toBeInstanceOf(ValidationError);
+    });
+
     it("throws ValidationError on bad stream response", async () => {
       const builder = new AddonBuilder(basicManifest, {
         validateResponses: true,
